@@ -1,0 +1,50 @@
+{
+  "$comment": "Two joins.",
+  "operation": "past_participant_list",
+  "response": {
+    "next_page_token": "",
+    "page_count": 1,
+    "page_size": 30,
+    "total_records": 2,
+    "participants": [
+      {
+        "id": {
+          "$fake": "id",
+          "prefix": "p"
+        },
+        "user_id": {
+          "$fake": "digits",
+          "length": 8
+        },
+        "name": "Ada Lovelace",
+        "user_email": "ada@example.test",
+        "join_time": "2026-09-22T14:00:51Z",
+        "leave_time": "2026-09-22T14:29:12Z",
+        "duration": 1701,
+        "status": "in_meeting",
+        "failover": false,
+        "internal_user": true,
+        "registrant_id": ""
+      },
+      {
+        "id": {
+          "$fake": "id",
+          "prefix": "p"
+        },
+        "user_id": {
+          "$fake": "digits",
+          "length": 8
+        },
+        "name": "Grace Hopper",
+        "user_email": "grace@example.test",
+        "join_time": "2026-09-22T14:02:10Z",
+        "leave_time": "2026-09-22T14:29:12Z",
+        "duration": 1622,
+        "status": "in_meeting",
+        "failover": false,
+        "internal_user": false,
+        "registrant_id": ""
+      }
+    ]
+  }
+}

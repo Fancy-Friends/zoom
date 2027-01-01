@@ -21,5 +21,17 @@
 
 export * from "./service.js";
 export * from "./faker.js";
+export * from "./actions/meeting-create.js";
+export * from "./actions/meeting-delete.js";
+export * from "./actions/meeting-end.js";
 export * from "./actions/meeting-get.js";
+export * from "./actions/meeting-list.js";
+export * from "./actions/meeting-recording-delete.js";
+export * from "./actions/meeting-recording-get.js";
+export * from "./actions/meeting-update.js";
 export * from "./actions/obf-token-create.js";
+export * from "./actions/past-instance-list.js";
+export * from "./actions/past-meeting-get.js";
+export * from "./actions/past-participant-list.js";
+export * from "./actions/recording-list.js";
+export * from "./actions/transcript-get.js";

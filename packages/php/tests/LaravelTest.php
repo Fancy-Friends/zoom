@@ -24,16 +24,17 @@ it('registers through its service provider and merges its config', function () {
     expect(config('connectors.zoom.credentials'))->toBeArray();
 });
 
-it('fakes meeting_get and records it for assertSent', function () {
+it('fakes meeting_create and records it for assertSent', function () {
     TestApp::boot();
     Zoom::fake();
     $config = [
-        'meetingId' => 'example-meetingId',
+        'userId' => 'example-userId',
+        'meeting' => '{"Name":"Acme","NumberOfEmployees":40,"IsActive__c":true,"Address__c":{"City":"Oslo"}}',
     ];
-    $result = Zoom::call('meeting_get', $config);
+    $result = Zoom::call('meeting_create', $config);
 
     expect($result->mode->value)->toBe('fake');
-    Zoom::assertSent('meeting_get', fn (array $sent): bool => $sent == $config);
+    Zoom::assertSent('meeting_create', fn (array $sent): bool => $sent == $config);
     Zoom::assertNotSent('no_such_operation');
     Zoom::assertSentCount(1);
 });

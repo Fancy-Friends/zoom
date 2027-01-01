@@ -1,47 +1,55 @@
 {
   "$comment": "THE hand-written part. Four packages -- ui, js, php, py -- are generated from this directory and are never edited. Fix this file, then regenerate.",
-
   "connectorApi": 1,
-
   "service": "zoom",
   "title": "Zoom",
   "domain": "messaging",
   "docs": "https://developers.zoom.us/docs/api/",
-
   "auth": "oauth2",
-  "requires": ["accessToken"],
+  "requires": [
+    "accessToken"
+  ],
   "$requiresComment": "Only the access token is presented to api.zoom.us. The client pair and the refresh token belong to the host's OAuth lifecycle, not to an ordinary REST request.",
-
   "authorize": {
     "kind": "bearer",
     "credential": "accessToken",
     "$comment": "Every Zoom REST call is a Bearer token on the Authorization header, OAuth or Server-to-Server alike; this provider declares the user OAuth shape so a host can connect a rep's own Zoom account rather than one shared app-wide identity."
   },
-
   "oauth": {
     "flow": "authorization_code",
     "authorizeUrl": "https://zoom.us/oauth/authorize",
     "tokenUrl": "https://zoom.us/oauth/token",
-    "scopes": ["meeting:read:meeting", "user:read:token"],
+    "scopes": [
+      "meeting:read:meeting",
+      "user:read:token",
+      "meeting:read:list_meetings",
+      "meeting:write:meeting",
+      "meeting:update:meeting",
+      "meeting:delete:meeting",
+      "meeting:update:status",
+      "meeting:read:past_meeting",
+      "meeting:read:list_past_participants",
+      "meeting:read:list_past_instances",
+      "cloud_recording:read:list_user_recordings",
+      "cloud_recording:read:list_recording_files",
+      "cloud_recording:delete:meeting_recording",
+      "cloud_recording:read:meeting_transcript"
+    ],
     "accessTokenCredential": "accessToken",
     "refreshTokenCredential": "refreshToken",
     "refreshTokenRotates": true,
     "$refreshTokenRotates": "Verified 2026-09-15 against Zoom's own OAuth guide: \"You should always use the latest refresh token for the next refresh request\" -- a new refresh token is issued on every refresh, and Zoom's docs describe reuse of an old one as an error condition rather than a supported retry path. Refresh tokens themselves last 90 days; access tokens one hour.",
     "accessTokenTtlSeconds": 3600,
-    "$scopeComment": "meeting:read:meeting is what meeting_get needs. user:read:token is what obf_token_create needs -- Zoom's own OBF guide: \"Accessing a user's OBF token requires the user:read:token scope.\" Neither action works without its scope; a host that only asked for one gets a 4xx on the other, not a silent gap.",
+    "$scopeComment": "Zoom's GRANULAR scopes, one per operation, from the Meetings API reference (read 2027-01-01): meeting_get meeting:read:meeting; obf_token_create user:read:token (Zoom's OBF guide); meeting_list meeting:read:list_meetings; meeting_create meeting:write:meeting; meeting_update meeting:update:meeting; meeting_delete meeting:delete:meeting; meeting_end meeting:update:status; past_meeting_get meeting:read:past_meeting; past_participant_list meeting:read:list_past_participants; past_instance_list meeting:read:list_past_instances; recording_list cloud_recording:read:list_user_recordings; meeting_recording_get cloud_recording:read:list_recording_files; meeting_recording_delete cloud_recording:delete:meeting_recording; transcript_get cloud_recording:read:meeting_transcript. Each has an :admin twin for an account-level app; this connector declares the user-level app a rep installs. A host that only offers reads asks for the read scopes only -- the scopes a Zoom app may request are the ones configured on the app itself.",
     "$comment": "Authorization Code, confidential client. Zoom's PKCE guidance (\"Use PKCE to enable user authorization with a public client ID and no client secret\") frames it as the PUBLIC-client path; nothing in Zoom's docs requires it of a confidential app that also sends client_secret, unlike Buffer -- so pkce is deliberately not declared here rather than claimed on a guess."
   },
-
   "sandbox": "unverified",
   "$sandboxComment": "UNVERIFIED, not NONE. Zoom documents no separate developer/test estate distinct from a real account -- every OAuth app authorizes against the caller's own live Zoom account, and there is no sandbox toggle in the docs reviewed 2026-09-15. That reads like `none`, but nobody has confirmed there is truly nothing rather than simply not having found it, so the honest value is `unverified` until someone checks directly with a Zoom account.",
   "sandboxNote": "Zoom has no test estate distinct from a real account, as far as this review found (2026-09-15) -- but it is UNVERIFIED, not confirmed. Every call authorizes against the caller's own Zoom account and can read real meeting data. Use fake mode while building.",
-
   "baseUrls": {
     "live": "https://api.zoom.us/v2"
   },
-
   "encoding": "json",
-
   "credentialFields": [
     {
       "key": "clientId",

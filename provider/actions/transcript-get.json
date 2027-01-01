@@ -1,0 +1,90 @@
+{
+  "$comment": "GET /meetings/{meetingId}/transcript -- Zoom's Meetings API reference, read 2027-01-01. Granular scope cloud_recording:read:meeting_transcript. A LINK to the transcript file, not its text: download_url, when can_download is true. 404 with code 3322 means the meeting has no transcript.",
+  "operation": "transcript_get",
+  "kind": "transcript_get",
+  "title": "Get transcript",
+  "description": "Find a Zoom meeting's transcript and whether it can be downloaded.",
+  "summary": "a meeting's transcript",
+  "icon": "📝",
+  "docs": "https://developers.zoom.us/docs/api/meetings/",
+  "sideEffects": "none",
+  "request": {
+    "method": "GET",
+    "path": "/meetings/{meetingId}/transcript",
+    "encoding": "json"
+  },
+  "config": [
+    {
+      "type": "text",
+      "key": "meetingId",
+      "label": "Meeting ID or UUID",
+      "required": true,
+      "description": "The meeting's numeric id (the transcript of its LATEST instance) or one instance's UUID, from past_instance_list or a webhook.",
+      "send": {
+        "in": "path",
+        "as": "meetingId",
+        "value": "string"
+      }
+    }
+  ],
+  "defaultConfig": {
+    "mode": "auto"
+  },
+  "outputShape": [
+    {
+      "path": "data.meeting_id",
+      "type": "string",
+      "description": "The meeting."
+    },
+    {
+      "path": "data.meeting_topic",
+      "type": "string",
+      "description": "The title."
+    },
+    {
+      "path": "data.transcript_created_time",
+      "type": "string",
+      "description": "ISO 8601 UTC."
+    },
+    {
+      "path": "data.can_download",
+      "type": "boolean",
+      "description": "Whether download_url may be fetched. When false, download_restriction_reason says why."
+    },
+    {
+      "path": "data.download_restriction_reason",
+      "type": "string",
+      "description": "Why the transcript cannot be downloaded, when it cannot."
+    },
+    {
+      "path": "data.download_url",
+      "type": "string",
+      "description": "The transcript file; fetch it with the user's OAuth token as a Bearer header. This connector does not download it."
+    },
+    {
+      "path": "data.auto_delete_date",
+      "type": "string",
+      "description": "When Zoom will delete it, if auto-delete is on."
+    },
+    {
+      "path": "mode",
+      "type": "string",
+      "description": "Which estate this ran against: fake, sandbox or live."
+    }
+  ],
+  "contract": {
+    "sends": [],
+    "reads": [
+      "meeting_id",
+      "account_id",
+      "host_id",
+      "meeting_topic",
+      "transcript_created_time",
+      "can_download",
+      "download_restriction_reason",
+      "download_url",
+      "auto_delete",
+      "auto_delete_date"
+    ]
+  }
+}

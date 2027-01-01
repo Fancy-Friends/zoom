@@ -1,0 +1,98 @@
+{
+  "$comment": "GET /past_meetings/{meetingId} -- Zoom's Meetings API reference, read 2027-01-01. Granular scope meeting:read:past_meeting. The meeting must have ended and be under a year old. A numeric id means its latest instance; a UUID means that instance, and a UUID that begins with / or contains // must be encoded TWICE (Zoom's rule) -- this connector encodes once, so such a UUID is not reachable here yet.",
+  "operation": "past_meeting_get",
+  "kind": "past_meeting_get",
+  "title": "Get past meeting",
+  "description": "Read how a finished Zoom meeting went: when it ran, for how long, and how many joined.",
+  "summary": "a finished Zoom meeting",
+  "icon": "🎥",
+  "docs": "https://developers.zoom.us/docs/api/meetings/",
+  "sideEffects": "none",
+  "request": {
+    "method": "GET",
+    "path": "/past_meetings/{meetingId}",
+    "encoding": "json"
+  },
+  "config": [
+    {
+      "type": "text",
+      "key": "meetingId",
+      "label": "Meeting ID or UUID",
+      "required": true,
+      "description": "The meeting's numeric id (details of its LATEST instance) or one instance's UUID, from past_instance_list or a webhook.",
+      "send": {
+        "in": "path",
+        "as": "meetingId",
+        "value": "string"
+      }
+    }
+  ],
+  "defaultConfig": {
+    "mode": "auto"
+  },
+  "outputShape": [
+    {
+      "path": "data.uuid",
+      "type": "string",
+      "description": "The instance's UUID."
+    },
+    {
+      "path": "data.id",
+      "type": "number",
+      "description": "The meeting id."
+    },
+    {
+      "path": "data.topic",
+      "type": "string",
+      "description": "The title."
+    },
+    {
+      "path": "data.start_time",
+      "type": "string",
+      "description": "When it started, ISO 8601 UTC."
+    },
+    {
+      "path": "data.end_time",
+      "type": "string",
+      "description": "When it ended."
+    },
+    {
+      "path": "data.duration",
+      "type": "number",
+      "description": "Minutes."
+    },
+    {
+      "path": "data.participants_count",
+      "type": "number",
+      "description": "How many joined."
+    },
+    {
+      "path": "data.has_meeting_summary",
+      "type": "boolean",
+      "description": "Whether Zoom's AI Companion wrote a summary."
+    },
+    {
+      "path": "mode",
+      "type": "string",
+      "description": "Which estate this ran against: fake, sandbox or live."
+    }
+  ],
+  "contract": {
+    "sends": [],
+    "reads": [
+      "uuid",
+      "id",
+      "host_id",
+      "type",
+      "topic",
+      "user_name",
+      "user_email",
+      "start_time",
+      "end_time",
+      "duration",
+      "total_minutes",
+      "participants_count",
+      "has_meeting_summary"
+    ]
+  }
+}

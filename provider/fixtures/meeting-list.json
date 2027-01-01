@@ -1,0 +1,35 @@
+{
+  "$comment": "One scheduled meeting, last page.",
+  "operation": "meeting_list",
+  "response": {
+    "next_page_token": "",
+    "page_count": 1,
+    "page_number": 1,
+    "page_size": 30,
+    "total_records": 1,
+    "meetings": [
+      {
+        "uuid": {
+          "$fake": "uuid"
+        },
+        "id": {
+          "$fake": "digits",
+          "length": 10
+        },
+        "host_id": {
+          "$fake": "id",
+          "prefix": "u"
+        },
+        "topic": "Weekly sync",
+        "type": 2,
+        "start_time": "2026-09-22T14:00:00Z",
+        "duration": 30,
+        "timezone": "America/New_York",
+        "agenda": "",
+        "created_at": "2026-09-15T10:00:00Z",
+        "join_url": "https://zoom.us/j/1234567890?pwd=fake",
+        "pmi": ""
+      }
+    ]
+  }
+}

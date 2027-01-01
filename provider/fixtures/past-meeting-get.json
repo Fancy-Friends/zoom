@@ -1,0 +1,29 @@
+{
+  "$comment": "A finished meeting; a numeric id is echoed back as the id.",
+  "operation": "past_meeting_get",
+  "response": {
+    "uuid": {
+      "$fake": "uuid"
+    },
+    "id": {
+      "$fake": "digits",
+      "length": 10
+    },
+    "host_id": {
+      "$fake": "id",
+      "prefix": "u"
+    },
+    "type": 2,
+    "topic": "Weekly sync",
+    "user_name": "Ada Lovelace",
+    "user_email": "ada@example.test",
+    "start_time": "2026-09-22T14:00:51Z",
+    "end_time": "2026-09-22T14:29:12Z",
+    "duration": 29,
+    "total_minutes": 84,
+    "participants_count": 3,
+    "dept": "",
+    "source": "Zoom",
+    "has_meeting_summary": false
+  }
+}

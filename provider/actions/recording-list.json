@@ -1,0 +1,159 @@
+{
+  "$comment": "GET /users/{userId}/recordings -- Zoom's Meetings API reference, read 2027-01-01. Granular scope cloud_recording:read:list_user_recordings. Cloud recordings in a window of at most one month (from defaults to today, UTC). Pro plan or above with Cloud Recording on. A download_url answers the file with the user's OAuth token as a Bearer header; this connector does not download it.",
+  "operation": "recording_list",
+  "kind": "recording_list",
+  "title": "List recordings",
+  "description": "List a Zoom user's cloud recordings, transcripts included, in a date window.",
+  "summary": "a user's Zoom recordings",
+  "icon": "📼",
+  "docs": "https://developers.zoom.us/docs/api/meetings/",
+  "sideEffects": "none",
+  "request": {
+    "method": "GET",
+    "path": "/users/{userId}/recordings",
+    "encoding": "json"
+  },
+  "config": [
+    {
+      "type": "text",
+      "key": "userId",
+      "label": "User",
+      "required": true,
+      "default": "me",
+      "description": "A Zoom user id or email. `me` is the user whose token is on the connection.",
+      "send": {
+        "in": "path",
+        "as": "userId",
+        "value": "string"
+      }
+    },
+    {
+      "type": "text",
+      "key": "from",
+      "label": "From",
+      "required": true,
+      "placeholder": "2026-09-01",
+      "description": "The first day, yyyy-mm-dd UTC. The window is at most one month.",
+      "send": {
+        "in": "query",
+        "as": "from",
+        "value": "string"
+      }
+    },
+    {
+      "type": "text",
+      "key": "to",
+      "label": "To",
+      "placeholder": "2026-09-30",
+      "description": "The last day, yyyy-mm-dd UTC. Empty is Zoom's default.",
+      "send": {
+        "in": "query",
+        "as": "to",
+        "value": "string",
+        "omitEmpty": true
+      }
+    },
+    {
+      "type": "number",
+      "key": "pageSize",
+      "label": "Page size",
+      "min": 1,
+      "max": 300,
+      "description": "How many meetings per page (Zoom's default is 30).",
+      "send": {
+        "in": "query",
+        "as": "page_size",
+        "value": "integer",
+        "omitEmpty": true
+      }
+    },
+    {
+      "type": "text",
+      "key": "nextPageToken",
+      "label": "Page token",
+      "description": "next_page_token from the previous page. Empty for the first. Zoom expires it after 15 minutes.",
+      "send": {
+        "in": "query",
+        "as": "next_page_token",
+        "value": "string",
+        "omitEmpty": true
+      }
+    }
+  ],
+  "defaultConfig": {
+    "mode": "auto"
+  },
+  "outputShape": [
+    {
+      "path": "data.meetings",
+      "type": "array",
+      "description": "Each recorded meeting, with its files."
+    },
+    {
+      "path": "data.meetings[].uuid",
+      "type": "string",
+      "description": "The recorded instance's UUID."
+    },
+    {
+      "path": "data.meetings[].id",
+      "type": "number",
+      "description": "The meeting id."
+    },
+    {
+      "path": "data.meetings[].topic",
+      "type": "string",
+      "description": "The title."
+    },
+    {
+      "path": "data.meetings[].start_time",
+      "type": "string",
+      "description": "ISO 8601 UTC."
+    },
+    {
+      "path": "data.meetings[].recording_files",
+      "type": "array",
+      "description": "Each file: file_type (MP4, M4A, TRANSCRIPT, CC, CHAT, TIMELINE, SUMMARY ...), file_extension (MP4, M4A, VTT, TXT, JSON ...), download_url, status, recording_start and recording_end. A CC or TIMELINE file has no id, status or file_size."
+    },
+    {
+      "path": "data.meetings[].share_url",
+      "type": "string",
+      "description": "The link to share the recording."
+    },
+    {
+      "path": "data.next_page_token",
+      "type": "string",
+      "description": "Empty on the last page; otherwise pass it back as Page token within 15 minutes."
+    },
+    {
+      "path": "data.page_size",
+      "type": "number",
+      "description": "The page size Zoom used."
+    },
+    {
+      "path": "data.total_records",
+      "type": "number",
+      "description": "How many recorded meetings there are in all."
+    },
+    {
+      "path": "mode",
+      "type": "string",
+      "description": "Which estate this ran against: fake, sandbox or live."
+    }
+  ],
+  "contract": {
+    "sends": [
+      "from",
+      "to",
+      "page_size",
+      "next_page_token"
+    ],
+    "reads": [
+      "from",
+      "to",
+      "meetings",
+      "next_page_token",
+      "page_size",
+      "total_records"
+    ]
+  }
+}

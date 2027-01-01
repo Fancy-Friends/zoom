@@ -1,0 +1,85 @@
+{
+  "$comment": "The recording files of one meeting.",
+  "operation": "meeting_recording_get",
+  "response": {
+    "uuid": {
+      "$fake": "uuid"
+    },
+    "id": {
+      "$config": "meetingId",
+      "as": "integer",
+      "fallback": {
+        "$fake": "digits",
+        "length": 10
+      }
+    },
+    "account_id": {
+      "$fake": "id",
+      "prefix": "acct"
+    },
+    "host_id": {
+      "$fake": "id",
+      "prefix": "u"
+    },
+    "topic": "Weekly sync",
+    "type": 2,
+    "start_time": "2026-09-22T14:00:51Z",
+    "duration": 29,
+    "total_size": 3145728,
+    "recording_count": 3,
+    "share_url": "https://zoom.us/rec/share/fake",
+    "recording_files": [
+      {
+        "id": {
+          "$fake": "uuid"
+        },
+        "meeting_id": {
+          "$fake": "uuid"
+        },
+        "recording_start": "2026-09-22T14:01:02Z",
+        "recording_end": "2026-09-22T14:29:10Z",
+        "file_type": "MP4",
+        "file_extension": "MP4",
+        "file_size": 1048576,
+        "play_url": "https://zoom.us/rec/play/fake",
+        "download_url": "https://zoom.us/rec/download/fake",
+        "status": "completed",
+        "recording_type": "shared_screen_with_speaker_view"
+      },
+      {
+        "id": {
+          "$fake": "uuid"
+        },
+        "meeting_id": {
+          "$fake": "uuid"
+        },
+        "recording_start": "2026-09-22T14:01:02Z",
+        "recording_end": "2026-09-22T14:29:10Z",
+        "file_type": "M4A",
+        "file_extension": "M4A",
+        "file_size": 1048576,
+        "play_url": "https://zoom.us/rec/play/fake",
+        "download_url": "https://zoom.us/rec/download/fake",
+        "status": "completed",
+        "recording_type": "audio_only"
+      },
+      {
+        "id": {
+          "$fake": "uuid"
+        },
+        "meeting_id": {
+          "$fake": "uuid"
+        },
+        "recording_start": "2026-09-22T14:01:02Z",
+        "recording_end": "2026-09-22T14:29:10Z",
+        "file_type": "TRANSCRIPT",
+        "file_extension": "VTT",
+        "file_size": 1048576,
+        "play_url": "https://zoom.us/rec/play/fake",
+        "download_url": "https://zoom.us/rec/download/fake",
+        "status": "completed",
+        "recording_type": "audio_transcript"
+      }
+    ]
+  }
+}
