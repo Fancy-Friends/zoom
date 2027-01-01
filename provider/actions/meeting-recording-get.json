@@ -1,0 +1,116 @@
+{
+  "$comment": "GET /meetings/{meetingId}/recordings -- Zoom's Meetings API reference, read 2027-01-01. Granular scope cloud_recording:read:list_recording_files. A numeric id means the latest instance. With Include download token on, the answer carries download_access_token, which a download can present as a Bearer header instead of the user's OAuth token -- treat it as a secret.",
+  "operation": "meeting_recording_get",
+  "kind": "meeting_recording_get",
+  "title": "Get meeting recordings",
+  "description": "List the recording files of one Zoom meeting -- video, audio, transcript and chat.",
+  "summary": "a meeting's recordings",
+  "icon": "📼",
+  "docs": "https://developers.zoom.us/docs/api/meetings/",
+  "sideEffects": "none",
+  "request": {
+    "method": "GET",
+    "path": "/meetings/{meetingId}/recordings",
+    "encoding": "json"
+  },
+  "config": [
+    {
+      "type": "text",
+      "key": "meetingId",
+      "label": "Meeting ID or UUID",
+      "required": true,
+      "description": "The meeting's numeric id (recordings of its LATEST instance) or one instance's UUID, from past_instance_list or a webhook.",
+      "send": {
+        "in": "path",
+        "as": "meetingId",
+        "value": "string"
+      }
+    },
+    {
+      "type": "select",
+      "key": "includeFields",
+      "label": "Include download token",
+      "default": "",
+      "description": "download_access_token asks for a token that downloads the files without the user's OAuth token. Zoom accepts no other value.",
+      "options": [
+        {
+          "value": "",
+          "label": "no"
+        },
+        {
+          "value": "download_access_token",
+          "label": "yes"
+        }
+      ],
+      "send": {
+        "in": "query",
+        "as": "include_fields",
+        "value": "string",
+        "omitEmpty": true
+      }
+    }
+  ],
+  "defaultConfig": {
+    "mode": "auto"
+  },
+  "outputShape": [
+    {
+      "path": "data.uuid",
+      "type": "string",
+      "description": "The recorded instance's UUID."
+    },
+    {
+      "path": "data.id",
+      "type": "number",
+      "description": "The meeting id."
+    },
+    {
+      "path": "data.topic",
+      "type": "string",
+      "description": "The title."
+    },
+    {
+      "path": "data.start_time",
+      "type": "string",
+      "description": "ISO 8601 UTC."
+    },
+    {
+      "path": "data.recording_files",
+      "type": "array",
+      "description": "Each file: file_type (MP4, M4A, TRANSCRIPT, CC, CHAT, TIMELINE, SUMMARY ...), file_extension (MP4, M4A, VTT, TXT, JSON ...), download_url, status, recording_start and recording_end. A CC or TIMELINE file has no id, status or file_size."
+    },
+    {
+      "path": "data.share_url",
+      "type": "string",
+      "description": "The link to share the recording."
+    },
+    {
+      "path": "data.download_access_token",
+      "type": "string",
+      "description": "Only when asked for: a Bearer token for download_url. A secret."
+    },
+    {
+      "path": "mode",
+      "type": "string",
+      "description": "Which estate this ran against: fake, sandbox or live."
+    }
+  ],
+  "contract": {
+    "sends": [
+      "include_fields"
+    ],
+    "reads": [
+      "uuid",
+      "id",
+      "host_id",
+      "topic",
+      "start_time",
+      "duration",
+      "total_size",
+      "recording_count",
+      "share_url",
+      "recording_files",
+      "download_access_token"
+    ]
+  }
+}

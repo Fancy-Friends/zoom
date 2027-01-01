@@ -11,6 +11,37 @@ then regenerate. This file is the one thing in a release that cannot be derived
 — somebody has to write what changed — but writing it in the provider repo
 would be a hand-edit that `.weaver.json` flags and the next sync destroys.
 
+## [0.3.0] — 2027-01-01
+
+### Added
+
+- **Meetings, past meetings, cloud recordings and transcripts.** This fills
+  the Zoom gaps in the owner's 2027-01-01 order. Twelve operations:
+  - Meetings:
+    - `meeting_list`.
+    - `meeting_create` and `meeting_update`: Zoom's meeting object goes
+      straight into the body as JSON, so settings and recurrence are not
+      re-spelled here.
+    - `meeting_delete` and `meeting_end`.
+  - Past meetings: `past_meeting_get`, `past_participant_list` and
+    `past_instance_list`.
+  - Recordings: `recording_list` (a user's recordings, one month at a time),
+    `meeting_recording_get` and `meeting_recording_delete`.
+  - Transcripts: `transcript_get`, which returns a link to the file, not its
+    text.
+- **Scopes**: one granular scope per operation. The full list is in the
+  manifest.
+
+**Consumer action:** none for the two existing operations. To use the new
+ones, add their scopes to your Zoom app and re-consent.
+
+**Not yet:**
+- **Webhooks** (meeting started or ended, recording and transcript
+  completed). They need a new challenge handshake in fancy-connector-core,
+  because Zoom validates an endpoint by HMAC, not by echo.
+- **A UUID that begins with `/` or contains `//`**, which Zoom requires to
+  be encoded twice.
+
 ## [0.2.1] — 2026-11-08
 
 ### Fixed

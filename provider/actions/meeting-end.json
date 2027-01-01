@@ -1,0 +1,50 @@
+{
+  "$comment": "PUT /meetings/{meetingId}/status with {\"action\": \"end\"}, 204 -- Zoom's Meetings API reference, read 2027-01-01. Granular scope meeting:update:status. Ends a meeting that is in progress for everyone in it.",
+  "operation": "meeting_end",
+  "kind": "meeting_end",
+  "title": "End meeting",
+  "description": "End a Zoom meeting that is in progress, for everyone.",
+  "summary": "end a Zoom meeting",
+  "icon": "⏹️",
+  "docs": "https://developers.zoom.us/docs/api/meetings/",
+  "sideEffects": "idempotent",
+  "$sideEffectsComment": "Ending a meeting that has already ended changes nothing.",
+  "request": {
+    "method": "PUT",
+    "path": "/meetings/{meetingId}/status",
+    "encoding": "json",
+    "constants": {
+      "action": "end"
+    }
+  },
+  "config": [
+    {
+      "type": "text",
+      "key": "meetingId",
+      "label": "Meeting ID",
+      "required": true,
+      "description": "The meeting's numeric id, from its join URL or meeting_list.",
+      "send": {
+        "in": "path",
+        "as": "meetingId",
+        "value": "string"
+      }
+    }
+  ],
+  "defaultConfig": {
+    "mode": "auto"
+  },
+  "outputShape": [
+    {
+      "path": "mode",
+      "type": "string",
+      "description": "Which estate this ran against. Zoom answers 204 with no body."
+    }
+  ],
+  "contract": {
+    "sends": [
+      "action"
+    ],
+    "reads": []
+  }
+}

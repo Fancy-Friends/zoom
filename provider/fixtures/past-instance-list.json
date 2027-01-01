@@ -1,0 +1,20 @@
+{
+  "$comment": "Two runs of one meeting.",
+  "operation": "past_instance_list",
+  "response": {
+    "meetings": [
+      {
+        "uuid": {
+          "$fake": "uuid"
+        },
+        "start_time": "2026-09-15T14:00:48Z"
+      },
+      {
+        "uuid": {
+          "$fake": "uuid"
+        },
+        "start_time": "2026-09-22T14:00:51Z"
+      }
+    ]
+  }
+}

@@ -52,7 +52,7 @@ Zoom uses OAuth2 (authorization_code). The package DECLARES the exchange; the HO
 
 - **Authorize URL** — https://zoom.us/oauth/authorize
 - **Token URL** — https://zoom.us/oauth/token
-- **Scopes** — `meeting:read:meeting`, `user:read:token`
+- **Scopes** — `meeting:read:meeting`, `user:read:token`, `meeting:read:list_meetings`, `meeting:write:meeting`, `meeting:update:meeting`, `meeting:delete:meeting`, `meeting:update:status`, `meeting:read:past_meeting`, `meeting:read:list_past_participants`, `meeting:read:list_past_instances`, `cloud_recording:read:list_user_recordings`, `cloud_recording:read:list_recording_files`, `cloud_recording:delete:meeting_recording`, `cloud_recording:read:meeting_transcript`
 - **Access token lifetime** — 3600 seconds (1 hours). A host that never refreshes works all afternoon and is broken by morning.
 
 **The refresh tokens ROTATE, and they are single use.** Every refresh returns a new one and spends the one submitted, so replaying a spent token revokes the ENTIRE grant — the user is signed out, with nothing in the failure that says why.
@@ -74,6 +74,39 @@ Persist the returned token before using the access token it came with.
 
 ### Actions
 
+#### `meeting_create` — Create meeting
+
+Schedule a Zoom meeting and get its join link.
+
+`POST /users/{userId}/meetings` · **unsafe to replay** — a retried durable run does it TWICE
+
+| Input | Required | What it is |
+|---|---|---|
+| `userId` | yes | A Zoom user id or email. `me` is the user whose token is on the connection. |
+| `meeting` | yes | Zoom's meeting object -- e.g. {"topic": "Weekly sync", "type": 2, "start_time": "2026-09-22T14:00:00Z", "duration": 30, "settings": {"auto_recording": "cloud"}}. type 1 is instant, 2 scheduled, 3 recurring with no fixed time, 8 recurring with a fixed time. |
+
+#### `meeting_delete` — Delete meeting
+
+Delete a Zoom meeting, or one occurrence of a recurring one.
+
+`DELETE /meetings/{meetingId}` · idempotent — safe to replay
+
+| Input | Required | What it is |
+|---|---|---|
+| `meetingId` | yes | The meeting's numeric id, from its join URL or meeting_list. |
+| `occurrenceId` | no | Delete only this occurrence. Empty deletes the whole series. |
+| `cancelMeetingReminder` | no | Tell the host and alternative hosts by email. |
+
+#### `meeting_end` — End meeting
+
+End a Zoom meeting that is in progress, for everyone.
+
+`PUT /meetings/{meetingId}/status` · idempotent — safe to replay
+
+| Input | Required | What it is |
+|---|---|---|
+| `meetingId` | yes | The meeting's numeric id, from its join URL or meeting_list. |
+
 #### `meeting_get` — Get meeting
 
 Read a Zoom meeting's join details and settings.
@@ -84,6 +117,53 @@ Read a Zoom meeting's join details and settings.
 |---|---|---|
 | `meetingId` | yes | The meeting's numeric id, from its join URL or from Zoom's own meeting list. |
 
+#### `meeting_list` — List meetings
+
+List a Zoom user's scheduled, live, upcoming or previous meetings.
+
+`GET /users/{userId}/meetings` · reads only — safe to replay
+
+| Input | Required | What it is |
+|---|---|---|
+| `userId` | yes | A Zoom user id or email. `me` is the user whose token is on the connection. |
+| `type` | no | scheduled is Zoom's default. upcoming, upcoming_meetings and previous_meetings reach back at most six months. |
+| `pageSize` | no | How many meetings per page (Zoom's default is 30). |
+| `nextPageToken` | no | next_page_token from the previous page. Empty for the first. Zoom expires it after 15 minutes. |
+
+#### `meeting_recording_delete` — Delete meeting recordings
+
+Move a Zoom meeting's cloud recordings to the trash, or delete them permanently.
+
+`DELETE /meetings/{meetingId}/recordings` · idempotent — safe to replay
+
+| Input | Required | What it is |
+|---|---|---|
+| `meetingId` | yes | The meeting's numeric id (recordings of its LATEST instance) or one instance's UUID, from past_instance_list or a webhook. |
+| `action` | no | trash keeps them recoverable for 30 days; delete is permanent. |
+
+#### `meeting_recording_get` — Get meeting recordings
+
+List the recording files of one Zoom meeting -- video, audio, transcript and chat.
+
+`GET /meetings/{meetingId}/recordings` · reads only — safe to replay
+
+| Input | Required | What it is |
+|---|---|---|
+| `meetingId` | yes | The meeting's numeric id (recordings of its LATEST instance) or one instance's UUID, from past_instance_list or a webhook. |
+| `includeFields` | no | download_access_token asks for a token that downloads the files without the user's OAuth token. Zoom accepts no other value. |
+
+#### `meeting_update` — Update meeting
+
+Change a Zoom meeting's topic, time or settings.
+
+`PATCH /meetings/{meetingId}` · idempotent — safe to replay
+
+| Input | Required | What it is |
+|---|---|---|
+| `meetingId` | yes | The meeting's numeric id, from its join URL or meeting_list. |
+| `occurrenceId` | no | Change only this occurrence of a recurring meeting. Empty changes the whole series. |
+| `changes` | yes | The fields to change, as one JSON object -- e.g. {"topic": "Q1 review", "settings": {"auto_recording": "cloud"}}. A start_time in the past is ignored. |
+
 #### `obf_token_create` — Mint on-behalf-of token
 
 Mint a short-lived token so a bot can join a Zoom meeting on the authorising user's behalf.
@@ -93,6 +173,62 @@ Mint a short-lived token so a bot can join a Zoom meeting on the authorising use
 | Input | Required | What it is |
 |---|---|---|
 | `meetingId` | yes | The meeting the bot is about to join. The minted token works for this meeting only. |
+
+#### `past_instance_list` — List past instances
+
+List each time a Zoom meeting has run, with each run's UUID.
+
+`GET /past_meetings/{meetingId}/instances` · reads only — safe to replay
+
+| Input | Required | What it is |
+|---|---|---|
+| `meetingId` | yes | The meeting's numeric id, from its join URL or meeting_list. |
+
+#### `past_meeting_get` — Get past meeting
+
+Read how a finished Zoom meeting went: when it ran, for how long, and how many joined.
+
+`GET /past_meetings/{meetingId}` · reads only — safe to replay
+
+| Input | Required | What it is |
+|---|---|---|
+| `meetingId` | yes | The meeting's numeric id (details of its LATEST instance) or one instance's UUID, from past_instance_list or a webhook. |
+
+#### `past_participant_list` — List past participants
+
+List who joined a finished Zoom meeting, when, and for how long.
+
+`GET /past_meetings/{meetingId}/participants` · reads only — safe to replay
+
+| Input | Required | What it is |
+|---|---|---|
+| `meetingId` | yes | The meeting's numeric id (participants of its LATEST instance) or one instance's UUID, from past_instance_list or a webhook. |
+| `pageSize` | no | How many participants per page (Zoom's default is 30). |
+| `nextPageToken` | no | next_page_token from the previous page. Empty for the first. Zoom expires it after 15 minutes. |
+
+#### `recording_list` — List recordings
+
+List a Zoom user's cloud recordings, transcripts included, in a date window.
+
+`GET /users/{userId}/recordings` · reads only — safe to replay
+
+| Input | Required | What it is |
+|---|---|---|
+| `userId` | yes | A Zoom user id or email. `me` is the user whose token is on the connection. |
+| `from` | yes | The first day, yyyy-mm-dd UTC. The window is at most one month. |
+| `to` | no | The last day, yyyy-mm-dd UTC. Empty is Zoom's default. |
+| `pageSize` | no | How many meetings per page (Zoom's default is 30). |
+| `nextPageToken` | no | next_page_token from the previous page. Empty for the first. Zoom expires it after 15 minutes. |
+
+#### `transcript_get` — Get transcript
+
+Find a Zoom meeting's transcript and whether it can be downloaded.
+
+`GET /meetings/{meetingId}/transcript` · reads only — safe to replay
+
+| Input | Required | What it is |
+|---|---|---|
+| `meetingId` | yes | The meeting's numeric id (the transcript of its LATEST instance) or one instance's UUID, from past_instance_list or a webhook. |
 
 ## Run it before you have credentials
 

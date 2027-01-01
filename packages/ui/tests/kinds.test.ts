@@ -33,7 +33,19 @@ test("every kind declares what it emits", () => {
 
 test("the registry names are exactly what the manifest says", () => {
   assert.deepEqual(ZOOM_KINDS.map((kind) => kind.name), [
+    "@particle-academy/zoom_meeting_create",
+    "@particle-academy/zoom_meeting_delete",
+    "@particle-academy/zoom_meeting_end",
     "@particle-academy/zoom_meeting_get",
-    "@particle-academy/zoom_obf_token_create"
+    "@particle-academy/zoom_meeting_list",
+    "@particle-academy/zoom_meeting_recording_delete",
+    "@particle-academy/zoom_meeting_recording_get",
+    "@particle-academy/zoom_meeting_update",
+    "@particle-academy/zoom_obf_token_create",
+    "@particle-academy/zoom_past_instance_list",
+    "@particle-academy/zoom_past_meeting_get",
+    "@particle-academy/zoom_past_participant_list",
+    "@particle-academy/zoom_recording_list",
+    "@particle-academy/zoom_transcript_get"
   ]);
 });

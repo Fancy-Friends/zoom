@@ -1,0 +1,160 @@
+{
+  "$comment": "GET /users/{userId}/meetings -- Zoom's Meetings API reference, read 2027-01-01. Granular scope meeting:read:list_meetings. Only scheduled, unexpired meetings by default; upcoming, upcoming_meetings and previous_meetings reach back at most six months. agenda is cut to 250 characters in the list -- meeting_get has the whole of it.",
+  "operation": "meeting_list",
+  "kind": "meeting_list",
+  "title": "List meetings",
+  "description": "List a Zoom user's scheduled, live, upcoming or previous meetings.",
+  "summary": "a user's Zoom meetings",
+  "icon": "🎥",
+  "docs": "https://developers.zoom.us/docs/api/meetings/",
+  "sideEffects": "none",
+  "request": {
+    "method": "GET",
+    "path": "/users/{userId}/meetings",
+    "encoding": "json"
+  },
+  "config": [
+    {
+      "type": "text",
+      "key": "userId",
+      "label": "User",
+      "required": true,
+      "default": "me",
+      "description": "A Zoom user id or email. `me` is the user whose token is on the connection.",
+      "send": {
+        "in": "path",
+        "as": "userId",
+        "value": "string"
+      }
+    },
+    {
+      "type": "select",
+      "key": "type",
+      "label": "Which meetings",
+      "default": "scheduled",
+      "description": "scheduled is Zoom's default. upcoming, upcoming_meetings and previous_meetings reach back at most six months.",
+      "options": [
+        {
+          "value": "scheduled",
+          "label": "scheduled"
+        },
+        {
+          "value": "live",
+          "label": "live"
+        },
+        {
+          "value": "upcoming",
+          "label": "upcoming"
+        },
+        {
+          "value": "upcoming_meetings",
+          "label": "upcoming meetings"
+        },
+        {
+          "value": "previous_meetings",
+          "label": "previous meetings"
+        }
+      ],
+      "send": {
+        "in": "query",
+        "as": "type",
+        "value": "string"
+      }
+    },
+    {
+      "type": "number",
+      "key": "pageSize",
+      "label": "Page size",
+      "min": 1,
+      "max": 300,
+      "description": "How many meetings per page (Zoom's default is 30).",
+      "send": {
+        "in": "query",
+        "as": "page_size",
+        "value": "integer",
+        "omitEmpty": true
+      }
+    },
+    {
+      "type": "text",
+      "key": "nextPageToken",
+      "label": "Page token",
+      "description": "next_page_token from the previous page. Empty for the first. Zoom expires it after 15 minutes.",
+      "send": {
+        "in": "query",
+        "as": "next_page_token",
+        "value": "string",
+        "omitEmpty": true
+      }
+    }
+  ],
+  "defaultConfig": {
+    "mode": "auto",
+    "type": "scheduled"
+  },
+  "outputShape": [
+    {
+      "path": "data.meetings",
+      "type": "array",
+      "description": "The meetings on this page."
+    },
+    {
+      "path": "data.meetings[].id",
+      "type": "number",
+      "description": "The meeting id."
+    },
+    {
+      "path": "data.meetings[].uuid",
+      "type": "string",
+      "description": "This instance's UUID."
+    },
+    {
+      "path": "data.meetings[].topic",
+      "type": "string",
+      "description": "The title."
+    },
+    {
+      "path": "data.meetings[].start_time",
+      "type": "string",
+      "description": "ISO 8601 UTC."
+    },
+    {
+      "path": "data.meetings[].join_url",
+      "type": "string",
+      "description": "The join link."
+    },
+    {
+      "path": "data.next_page_token",
+      "type": "string",
+      "description": "Empty on the last page; otherwise pass it back as Page token within 15 minutes."
+    },
+    {
+      "path": "data.page_size",
+      "type": "number",
+      "description": "The page size Zoom used."
+    },
+    {
+      "path": "data.total_records",
+      "type": "number",
+      "description": "How many meetings there are in all."
+    },
+    {
+      "path": "mode",
+      "type": "string",
+      "description": "Which estate this ran against: fake, sandbox or live."
+    }
+  ],
+  "contract": {
+    "sends": [
+      "type",
+      "page_size",
+      "next_page_token"
+    ],
+    "reads": [
+      "meetings",
+      "next_page_token",
+      "page_size",
+      "total_records"
+    ]
+  }
+}

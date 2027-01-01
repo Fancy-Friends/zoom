@@ -38,8 +38,20 @@ final class ZoomFlow
 {
     /** @var list<class-string> */
     public const EXECUTORS = [
+        MeetingCreateExecutor::class,
+        MeetingDeleteExecutor::class,
+        MeetingEndExecutor::class,
         MeetingGetExecutor::class,
+        MeetingListExecutor::class,
+        MeetingRecordingDeleteExecutor::class,
+        MeetingRecordingGetExecutor::class,
+        MeetingUpdateExecutor::class,
         ObfTokenCreateExecutor::class,
+        PastInstanceListExecutor::class,
+        PastMeetingGetExecutor::class,
+        PastParticipantListExecutor::class,
+        RecordingListExecutor::class,
+        TranscriptGetExecutor::class,
     ];
 
     /**

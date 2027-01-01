@@ -132,7 +132,19 @@ export const ZOOM_OAUTH = {
   "tokenUrl": "https://zoom.us/oauth/token",
   "scopes": [
     "meeting:read:meeting",
-    "user:read:token"
+    "user:read:token",
+    "meeting:read:list_meetings",
+    "meeting:write:meeting",
+    "meeting:update:meeting",
+    "meeting:delete:meeting",
+    "meeting:update:status",
+    "meeting:read:past_meeting",
+    "meeting:read:list_past_participants",
+    "meeting:read:list_past_instances",
+    "cloud_recording:read:list_user_recordings",
+    "cloud_recording:read:list_recording_files",
+    "cloud_recording:delete:meeting_recording",
+    "cloud_recording:read:meeting_transcript"
   ],
   "accessTokenCredential": "accessToken",
   "refreshTokenCredential": "refreshToken",

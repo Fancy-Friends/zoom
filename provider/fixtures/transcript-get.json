@@ -1,0 +1,29 @@
+{
+  "$comment": "A downloadable transcript.",
+  "operation": "transcript_get",
+  "response": {
+    "meeting_id": {
+      "$config": "meetingId",
+      "as": "string",
+      "fallback": {
+        "$fake": "digits",
+        "length": 10
+      }
+    },
+    "account_id": {
+      "$fake": "id",
+      "prefix": "acct"
+    },
+    "host_id": {
+      "$fake": "id",
+      "prefix": "u"
+    },
+    "meeting_topic": "Weekly sync",
+    "transcript_created_time": "2026-09-22T14:35:02Z",
+    "can_download": true,
+    "download_restriction_reason": "",
+    "download_url": "https://zoom.us/rec/download/fake-transcript",
+    "auto_delete": false,
+    "auto_delete_date": ""
+  }
+}

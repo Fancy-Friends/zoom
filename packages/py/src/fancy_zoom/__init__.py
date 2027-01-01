@@ -17,12 +17,24 @@ dependency.
 from __future__ import annotations
 
 from ._fake import FakeValues
+from .actions.meeting_create import meeting_create
+from .actions.meeting_delete import meeting_delete
+from .actions.meeting_end import meeting_end
 from .actions.meeting_get import meeting_get
+from .actions.meeting_list import meeting_list
+from .actions.meeting_recording_delete import meeting_recording_delete
+from .actions.meeting_recording_get import meeting_recording_get
+from .actions.meeting_update import meeting_update
 from .actions.obf_token_create import obf_token_create
+from .actions.past_instance_list import past_instance_list
+from .actions.past_meeting_get import past_meeting_get
+from .actions.past_participant_list import past_participant_list
+from .actions.recording_list import recording_list
+from .actions.transcript_get import transcript_get
 from .faker import respond
 from .service import BASE_URLS, CONNECTOR_API_VERSION, REQUIRES, SANDBOX, SERVICE, TITLE, descriptor
 
-__version__ = "0.2.1"
+__version__ = "0.3.0"
 
 __all__ = [
     "BASE_URLS",
@@ -33,7 +45,19 @@ __all__ = [
     "TITLE",
     "FakeValues",
     "descriptor",
+    "meeting_create",
+    "meeting_delete",
+    "meeting_end",
     "meeting_get",
+    "meeting_list",
+    "meeting_recording_delete",
+    "meeting_recording_get",
+    "meeting_update",
     "obf_token_create",
+    "past_instance_list",
+    "past_meeting_get",
+    "past_participant_list",
+    "recording_list",
     "respond",
+    "transcript_get",
 ]
