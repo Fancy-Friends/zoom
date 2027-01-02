@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ParticleAcademy\Zoom\Laravel;
 
+use ParticleAcademy\Zoom\ZoomClient;
 use Illuminate\Support\Facades\Facade;
 use ParticleAcademy\Connectors\ConnectorResult;
 
@@ -13,10 +14,25 @@ use ParticleAcademy\Connectors\ConnectorResult;
  */
 
 /**
- * Zoom, the Laravel way: Zoom::call('<operation>', [...]) runs an action, and
- * Zoom::fake() answers every call from the connector's faker and records it.
+ * Zoom, the Laravel way: Zoom::meetingCreate([...]), or Zoom::call('<operation>', [...]), runs an action, and
+ * Zoom::fake() answers every call from the connector's faker and records it. Both
+ * are the plain-PHP ZoomClient underneath, which needs no framework at all.
  *
  * @method static ConnectorResult call(string $operation, array $config = [], mixed $input = null, ?string $idempotencyKey = null, ?array $credentials = null)
+ * @method static ConnectorResult meetingCreate(array $config = [], mixed $input = null, ?string $idempotencyKey = null, ?array $credentials = null)
+ * @method static ConnectorResult meetingDelete(array $config = [], mixed $input = null, ?string $idempotencyKey = null, ?array $credentials = null)
+ * @method static ConnectorResult meetingEnd(array $config = [], mixed $input = null, ?string $idempotencyKey = null, ?array $credentials = null)
+ * @method static ConnectorResult meetingGet(array $config = [], mixed $input = null, ?string $idempotencyKey = null, ?array $credentials = null)
+ * @method static ConnectorResult meetingList(array $config = [], mixed $input = null, ?string $idempotencyKey = null, ?array $credentials = null)
+ * @method static ConnectorResult meetingRecordingDelete(array $config = [], mixed $input = null, ?string $idempotencyKey = null, ?array $credentials = null)
+ * @method static ConnectorResult meetingRecordingGet(array $config = [], mixed $input = null, ?string $idempotencyKey = null, ?array $credentials = null)
+ * @method static ConnectorResult meetingUpdate(array $config = [], mixed $input = null, ?string $idempotencyKey = null, ?array $credentials = null)
+ * @method static ConnectorResult obfTokenCreate(array $config = [], mixed $input = null, ?string $idempotencyKey = null, ?array $credentials = null)
+ * @method static ConnectorResult pastInstanceList(array $config = [], mixed $input = null, ?string $idempotencyKey = null, ?array $credentials = null)
+ * @method static ConnectorResult pastMeetingGet(array $config = [], mixed $input = null, ?string $idempotencyKey = null, ?array $credentials = null)
+ * @method static ConnectorResult pastParticipantList(array $config = [], mixed $input = null, ?string $idempotencyKey = null, ?array $credentials = null)
+ * @method static ConnectorResult recordingList(array $config = [], mixed $input = null, ?string $idempotencyKey = null, ?array $credentials = null)
+ * @method static ConnectorResult transcriptGet(array $config = [], mixed $input = null, ?string $idempotencyKey = null, ?array $credentials = null)
  * @method static void assertSent(string $operation, ?callable $callback = null)
  * @method static void assertNotSent(string $operation, ?callable $callback = null)
  * @method static void assertNothingSent()
@@ -27,7 +43,7 @@ final class Zoom extends Facade
     /** Swap in the fake: no request leaves the app, and every call is recorded. */
     public static function fake(): ZoomFake
     {
-        $fake = new ZoomFake((array) static::$app['config']->get('connectors.zoom', []));
+        $fake = ZoomFake::fromSettings((array) static::$app['config']->get('connectors.zoom', []));
         static::swap($fake);
 
         return $fake;

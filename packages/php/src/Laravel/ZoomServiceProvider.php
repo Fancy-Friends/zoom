@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ParticleAcademy\Zoom\Laravel;
 
+use ParticleAcademy\Zoom\ZoomClient as Client;
 use Illuminate\Routing\Router;
 use Illuminate\Support\ServiceProvider;
 
@@ -22,6 +23,10 @@ final class ZoomServiceProvider extends ServiceProvider
     {
         $this->mergeConfigFrom(__DIR__.'/../../config/zoom.php', 'connectors.zoom');
 
+        $this->app->singleton(Client::class, static fn ($app): Client => Client::fromSettings(
+            (array) $app['config']->get('connectors.zoom', []),
+        ));
+        // The deprecated Laravel\ZoomClient name, for apps that type-hinted it.
         $this->app->singleton(ZoomClient::class, static fn ($app): ZoomClient => new ZoomClient(
             (array) $app['config']->get('connectors.zoom', []),
         ));
