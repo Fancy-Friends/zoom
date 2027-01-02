@@ -64,7 +64,7 @@ jobs:
         uses: actions/checkout@v5
         with:
           repository: Particle-Academy/.github
-          ref: d368b8173bc81562e0af4035b1cf6fcb207817f9
+          ref: 276f5c90f61fca4c0e14ebf5604f84a0b3324926
           path: .third-party-allowlist
           persist-credentials: false
 
@@ -91,11 +91,11 @@ jobs:
           DYLD_LIBRARY_PATH: ''
           PIN_ROOT: .third-party-allowlist
           PIN_DIR: .third-party-allowlist/third-party
-          PIN_SHA: d368b8173bc81562e0af4035b1cf6fcb207817f9
+          PIN_SHA: 276f5c90f61fca4c0e14ebf5604f84a0b3324926
           PIN_SHA256: |
             1b97061617b07bffbccbe6aa76ecc7f8b16e74458a113c5032380aa966798498  check.mjs
             1547306d567749d7410040cae2bfb9a648902de95c3378f6c5af54245c896e11  gate-graph.mjs
-            b89b1ac2b19857cac2319a83410958067dfda7621bf5821af440732b87982e8a  allowlist.json
+            713cdde8fe8dce71ce4c9a4ce92d9e6c0d497c40a6b3a96c612f3a4199008702  allowlist.json
         run: |
           node -e '
           const fs = require("node:fs");

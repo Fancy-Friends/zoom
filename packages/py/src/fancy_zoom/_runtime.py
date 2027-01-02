@@ -138,6 +138,42 @@ class Verification:
 SELECTABLE_SANDBOX = ("credential", "base-url", "separate-account")
 
 
+_MODES = ("fake", "sandbox", "live")
+
+
+def requested_mode(value: object) -> str | None:
+    """Read a caller's mode: None for auto, or the mode asked for.
+
+    Absent, empty, whitespace-only and ``auto`` are all auto; a string is
+    trimmed and must then match exactly. Anything else is refused before a
+    request exists. Until 0.18.1 an unknown mode was refused here only by
+    accident (it had no base URL), and PHP read it as auto, which is live with
+    credentials (Fancy, 2027-01-01). All three runtimes read the core's
+    ``fixtures/mode-requested/cases.json``.
+    """
+    if value is None:
+        return None
+    if isinstance(value, str):
+        trimmed = value.strip()
+        if trimmed in ("", "auto"):
+            return None
+        if trimmed in _MODES:
+            return trimmed
+    raise ConnectorModeError(mode_refusal(value))
+
+
+def mode_refusal(value: object) -> str:
+    """The one wording, shared with TypeScript and PHP through the fixture."""
+    try:
+        shown = json.dumps(value, separators=(",", ":"), ensure_ascii=False)
+    except (TypeError, ValueError):
+        shown = type(value).__name__
+    return (
+        f"mode {shown} is not a connector mode; use auto, fake, sandbox or live. "
+        "Nothing was sent."
+    )
+
+
 def resolve_mode(descriptor: ServiceDescriptor, requested: Mode) -> str:
     """Turn ``auto`` into a real estate, and refuse one the provider does not have.
 
@@ -145,17 +181,18 @@ def resolve_mode(descriptor: ServiceDescriptor, requested: Mode) -> str:
     worst possible reading: it moves real money while the caller believes it did
     not.
     """
-    if requested == "auto":
+    chosen = requested_mode(requested)
+    if chosen is None:
         return "fake"
 
-    if requested == "sandbox" and descriptor.sandbox not in SELECTABLE_SANDBOX:
+    if chosen == "sandbox" and descriptor.sandbox not in SELECTABLE_SANDBOX:
         raise ConnectorModeError(
             f'{descriptor.service}: sandbox was requested but this provider\'s estate is '
             f'"{descriptor.sandbox}", which cannot be selected. Use "fake" to design against '
             f'a shaped response, or "live" deliberately.'
         )
 
-    return requested
+    return chosen
 
 
 def call(

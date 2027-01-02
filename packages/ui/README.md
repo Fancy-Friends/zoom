@@ -2,21 +2,87 @@
 
 [![Fancified](art/fancified.svg)](https://particle.academy)
 
-Zoom for [fancy-flow][flow] — as **four imported, versioned packages**, one
-per runtime. Not vendored source: a copy cannot be upgraded, and third-party APIs
-change.
+Zoom as **four imported, versioned packages**, one per runtime: PHP (plain,
+with a Laravel facade when Laravel is there), Node, Python, and a `ui` package for
+[fancy-flow][flow]. Each works standalone, in any project; fancy-flow is optional.
+Not vendored source: a copy cannot be upgraded, and third-party APIs change.
 
 [flow]: https://github.com/Particle-Academy/fancy-flow
 
 | Runtime | Package | Install |
 |---|---|---|
-| Authoring surface (every host) | `@particle-academy/zoom-ui` | `npm install @particle-academy/zoom-ui` |
+| PHP 8.4+, any project (Laravel facade included) | `particle-academy/zoom-php` | `composer require particle-academy/zoom-php` |
 | Node | `@particle-academy/zoom-js` | `npm install @particle-academy/zoom-js` |
-| PHP 8.4+ | `particle-academy/zoom-php` | `composer require particle-academy/zoom-php` |
 | Python 3.11+ | `fancy-zoom` | `pip install fancy-zoom` |
+| fancy-flow authoring surface | `@particle-academy/zoom-ui` | `npm install @particle-academy/zoom-ui` |
 
-The `ui` package is the editor surface and is React on every host — a PHP or
-Python project installs it *and* its own runtime package, and never the `js` one.
+The `ui` package is the fancy-flow editor surface and is React on every host — a
+PHP or Python project using fancy-flow installs it *and* its own runtime package,
+and never the `js` one. Without fancy-flow you do not need it.
+
+## Use it
+
+Each package stands on its own. None of them needs a framework, and [fancy-flow][flow]
+is optional: it is what the `ui` package plugs into, not something the runtime
+packages depend on. Every example below runs in `fake` mode, so it works on a fresh
+install before you have an account; drop the mode (or set it to `live`) and pass
+credentials to reach Zoom.
+
+### PHP — any project
+
+```php
+use ParticleAcademy\Zoom\ZoomClient;
+
+$client = new ZoomClient(mode: 'fake');
+
+$result = $client->meetingGet([
+    'meetingId' => 'your-meeting-id',
+]);
+
+$result->data; // the payload
+```
+
+One method per operation, or `$client->call('meeting_get', [...])` by name. A real
+call takes `new ZoomClient(mode: 'live', credentials: [...])`. Composer installs no
+Laravel package for this.
+
+### PHP — with Laravel
+
+The service provider and the facade are discovered automatically; nothing else changes.
+
+```php
+use ParticleAcademy\Zoom\Laravel\Zoom;
+
+$result = Zoom::meetingGet([
+    'meetingId' => 'your-meeting-id',
+]);
+```
+
+Credentials and the mode are read from `config('connectors.zoom')`, filled from the
+environment (`ZOOM_MODE` and the credential variables);
+`php artisan vendor:publish --tag=zoom-config` copies the file to
+`config/connectors/zoom.php`. In a test, `Zoom::fake()`
+answers every call from the faker and records it for `assertSent`.
+
+### Node
+
+```ts
+import { zoomMeetingGet } from "@particle-academy/zoom-js";
+
+const result = await zoomMeetingGet({ config: {
+  "meetingId": "your-meeting-id"
+}, mode: "fake" });
+```
+
+### Python
+
+```python
+from fancy_zoom import meeting_get
+
+result = meeting_get({
+    "meetingId": "your-meeting-id",
+}, mode="fake")
+```
 
 ## What it costs you
 
